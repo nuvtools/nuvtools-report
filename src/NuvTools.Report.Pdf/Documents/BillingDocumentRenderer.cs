@@ -1,3 +1,4 @@
+using NuvTools.Report.Documents;
 using QuestPDF.Fluent;
 
 namespace NuvTools.Report.Pdf.Documents;

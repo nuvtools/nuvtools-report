@@ -1,4 +1,4 @@
-namespace NuvTools.Report.Pdf.Documents;
+namespace NuvTools.Report.Documents;
 
 /// <summary>Who issues a billing document, or who it is issued to.</summary>
 /// <param name="Name">The legal or display name.</param>

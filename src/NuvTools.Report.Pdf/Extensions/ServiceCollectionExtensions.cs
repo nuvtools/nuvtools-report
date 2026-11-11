@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using NuvTools.Report.Documents;
 using NuvTools.Report.Pdf.Documents;
 using NuvTools.Report.Pdf.Table;
 using NuvTools.Report.Pdf.Util;

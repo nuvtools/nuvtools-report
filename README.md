@@ -173,7 +173,8 @@ See [QuestPDF licensing](https://www.questpdf.com/license/) for which one applie
 
 ### Billing documents
 
-`IBillingDocumentRenderer` (registered by `AddPdfReportServices`) renders an invoice, a receipt or a
+`IBillingDocumentRenderer` (in `NuvTools.Report.Documents`, implemented by `NuvTools.Report.Pdf` and registered by
+`AddPdfReportServices`) renders an invoice, a receipt or a
 credit note from a `BillingDocumentModel`: the issuer and the customer, the lines, the totals, how it
 was paid and the period it bills. The application names the document, translates the fixed words with
 `BillingDocumentLabels` and picks the culture and the accent colour; the layout is the package's, on as

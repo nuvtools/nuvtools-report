@@ -1,4 +1,4 @@
-namespace NuvTools.Report.Pdf.Documents;
+namespace NuvTools.Report.Documents;
 
 /// <summary>
 /// Everything a billing document prints — an invoice, a receipt or a credit note: the application decides

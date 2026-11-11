@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using NUnit.Framework;
+using NuvTools.Report.Documents;
 using NuvTools.Report.Pdf.Documents;
 
 namespace NuvTools.Report.Pdf.Tests;

@@ -1,3 +1,4 @@
+using NuvTools.Report.Documents;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;

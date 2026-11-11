@@ -1,4 +1,4 @@
-namespace NuvTools.Report.Pdf.Documents;
+namespace NuvTools.Report.Documents;
 
 /// <summary>One line of a billing document.</summary>
 /// <param name="Description">What is charged for.</param>

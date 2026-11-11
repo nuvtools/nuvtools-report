@@ -1,4 +1,4 @@
-namespace NuvTools.Report.Pdf.Documents;
+namespace NuvTools.Report.Documents;
 
 /// <summary>
 /// The fixed words a billing document prints, in English by default. An application passes its own,
