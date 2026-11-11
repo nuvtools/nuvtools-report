@@ -171,6 +171,24 @@ QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community; // or
 
 See [QuestPDF licensing](https://www.questpdf.com/license/) for which one applies to you.
 
+### Billing documents
+
+`IBillingDocumentRenderer` (registered by `AddPdfReportServices`) renders an invoice, a receipt or a
+credit note from a `BillingDocumentModel`: the issuer and the customer, the lines, the totals, how it
+was paid and the period it bills. The application names the document, translates the fixed words with
+`BillingDocumentLabels` and picks the culture and the accent colour; the layout is the package's, on as
+many A4 pages as the lines need.
+
+```csharp
+var pdf = renderer.Render(new BillingDocumentModel(
+    "Fatura", "NUV-2026-000001", DateTimeOffset.UtcNow,
+    new BillingDocumentParty("Nuv Tools", "CNPJ 12.345.678/0001-90"),
+    new BillingDocumentParty("Acme Ltda", "CNPJ 11.222.333/0001-81"),
+    "BRL", [new BillingDocumentLine("Geography API", 15.50m)], 15.50m, "pt-BR"));
+```
+
+The QuestPDF license applies here too.
+
 ### Excel Export
 
 ```csharp
