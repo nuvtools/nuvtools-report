@@ -33,7 +33,7 @@ dotnet add package NuvTools.Report
 ## Features
 
 - **Export**: PDF (landscape A4), Excel (.xlsx), CSV with configurable delimiters
-- **Import**: CSV and fixed-length (positional) file reading with attribute-based mapping
+- **Import**: CSV and fixed-length (positional) file reading with attribute-based mapping, and Excel (.xlsx) rows keyed by the header row
 - **Data binding**: Automatic population from object collections via reflection
 - **Custom converters**: Extensible field conversion with `IFieldConverter` / `FieldConverter<T>`
 - **Styling**: Customizable colors, fonts, and formatting
@@ -82,7 +82,7 @@ Document
 using NuvTools.Report.Sheet.Extensions;
 using NuvTools.Report.Pdf.Extensions;
 
-builder.Services.AddSheetReportServices();       // ICsvReader, ICsvExporter, IExcelExporter
+builder.Services.AddSheetReportServices();       // ICsvReader, ICsvExporter, IExcelExporter, IExcelReader
 builder.Services.AddFixedLengthReportServices(); // IFixedLengthReader
 builder.Services.AddPdfReportServices();         // IPdfExporter, IPdfMerger
 ```
@@ -208,6 +208,30 @@ public class ReportService(IExcelExporter excelExporter)
         File.WriteAllBytes("report.xlsx", bytes);
 
         return base64;
+    }
+}
+```
+
+### Excel Reading
+
+`IExcelReader` returns one record per row, keyed by the header row (case-insensitive), with each cell's
+text as Excel displays it. Empty cells are left out and empty rows skipped, so a missing key means "no
+value". Mapping and validation stay with the caller.
+
+```csharp
+using NuvTools.Report.Sheet.Excel;
+
+public class ImportService(IExcelReader excelReader)
+{
+    public void Import(byte[] xlsx)
+    {
+        // First worksheet, header on row 1; pass ExcelReaderOptions to pick SheetName or HeaderRow.
+        var rows = excelReader.ReadBytes(xlsx);
+
+        foreach (var row in rows)
+        {
+            var name = row.TryGetValue("Name", out var value) ? value.Trim() : null;
+        }
     }
 }
 ```
@@ -465,7 +489,7 @@ nuvtools-report/
 │   │   ├── Pdf/                        # IPdfExporter, IPdfMerger
 │   │   ├── Sheet/
 │   │   │   ├── Csv/                    # ICsvReader, ICsvExporter, attributes, options
-│   │   │   └── Excel/                  # IExcelExporter
+│   │   │   └── Excel/                  # IExcelExporter, IExcelReader, ExcelReaderOptions
 │   │   ├── FixedLength/                # IFixedLengthReader, attributes, options
 │   │   ├── Parsing/                    # TrimMode, ParseException, converters (shared)
 │   │   └── Table/Models/               # Document, Table, Info, Style, Body, Row, Cell, Column

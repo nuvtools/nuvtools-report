@@ -48,8 +48,8 @@ NuvTools.Report                          Implementation packages
 Pdf/IPdfExporter, IPdfMerger      ←──    NuvTools.Report.Pdf
                                           (Pdf.Table.PdfExporter, Pdf.Util.PdfMerger)
 Sheet/Csv/ICsvReader, ICsvExporter ←──   NuvTools.Report.Sheet
-Sheet/Excel/IExcelExporter         ←──   (Sheet.Csv.{CsvReader,CsvExporter},
-                                           Sheet.Excel.ExcelExporter)
+Sheet/Excel/IExcelExporter,        ←──   (Sheet.Csv.{CsvReader,CsvExporter},
+  IExcelReader, ExcelReaderOptions         Sheet.Excel.{ExcelExporter,ExcelReader})
 FixedLength/IFixedLengthReader     ←──   NuvTools.Report.FixedLength
                                           (FixedLength.FixedLengthReader)
 Parsing/{IFieldConverter, FieldConverter<T>,
@@ -70,7 +70,7 @@ Table/Models (Document, Table, Info,
 Each implementation package exposes a `ServiceCollectionExtensions` registering the public interfaces as singletons:
 
 - `AddPdfReportServices()` → `IPdfExporter`, `IPdfMerger`
-- `AddSheetReportServices()` → `ICsvReader`, `ICsvExporter`, `IExcelExporter`
+- `AddSheetReportServices()` → `ICsvReader`, `ICsvExporter`, `IExcelExporter`, `IExcelReader`
 - `AddFixedLengthReportServices()` → `IFixedLengthReader`
 
 Implementations are stateless — keep them that way so the singleton registration stays valid.
@@ -114,6 +114,14 @@ When extending parsing, add the converter under `Parsing/Converters` in **NuvToo
 - `CsvExporter` writes UTF-8 **with a BOM** (Excel reads a BOM-less CSV as ANSI) and applies `Column.Format` to date values, like the Excel and PDF exporters. `CsvReader` strips a leading BOM.
 - `CsvReaderOptions` can override the attribute-declared delimiter at runtime, plus `SkipHeader`, `IgnoreEmptyLines`, `HandleQuotedFields`.
 - `CsvFieldExtensions` exposes `GetFieldCaptions()` and `GetCsvHeader(delimiter)` for emitting header lines from a record type.
+
+### Excel reading
+
+`IExcelReader` is untyped on purpose: it returns one `IReadOnlyDictionary<string, string>` per row,
+keyed by the header row (case-insensitive), with each cell's text as Excel displays it. Empty cells are
+left out and empty rows skipped; unnamed columns are ignored and the first of a repeated name wins.
+`ExcelReaderOptions` picks the worksheet (`SheetName`, default first) and the header row (`HeaderRow`,
+default 1). Mapping and validation stay with the caller, who knows what each column means.
 
 ### PDF specifics
 
