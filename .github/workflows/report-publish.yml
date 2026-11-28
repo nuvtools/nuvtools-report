@@ -36,6 +36,6 @@ jobs:
       project: src/NuvTools.Report/NuvTools.Report.csproj
       package-id: NuvTools.Report
       tag-prefix: report-v
-      target-frameworks: "net8.0 net9.0 net10.0"
+      target-frameworks: "net8.0 net9.0 net10.0 net11.0"
       push: ${{ inputs.push == true }}
     secrets: inherit

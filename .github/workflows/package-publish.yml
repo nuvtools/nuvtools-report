@@ -33,7 +33,7 @@ on:
       target-frameworks:
         description: "Space-separated frameworks the package must carry"
         type: string
-        default: "net8.0 net9.0 net10.0"
+        default: "net8.0 net9.0 net10.0 net11.0"
       push:
         description: "Push to nuget.org after building and verifying"
         type: boolean
@@ -73,6 +73,7 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       # ---------------------------------------------------------------------
       # The version is VERIFIED, never computed. The .csproj is the single

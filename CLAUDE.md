@@ -4,18 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-NuvTools.Report is a .NET library suite for generating reports (PDF, Excel, CSV) and reading structured input (CSV, fixed-length/positional). It ships **four** NuGet packages multi-targeting net8/net9/net10:
+NuvTools.Report is a .NET library suite for generating reports (PDF, Excel, CSV) and reading structured input (CSV, fixed-length/positional). It ships **four** NuGet packages multi-targeting net8.0/net9.0/net10.0/net11.0:
 
 - **src/NuvTools.Report** — Core models *and* abstractions (interfaces, attributes, options, converters) for every implementation package. No external runtime dependencies beyond `Microsoft.Extensions.DependencyInjection.Abstractions` consumers see indirectly.
 - **src/NuvTools.Report.Pdf** — PDF implementation using QuestPDF + PDFsharp.
 - **src/NuvTools.Report.Sheet** — CSV + Excel implementation using ClosedXML.
 - **src/NuvTools.Report.FixedLength** — Fixed-length (positional) text reader. No ClosedXML dependency.
 
-Tests live under `tests/` (NUnit 4.x, **net10.0 only**).
+Tests live under `tests/` (NUnit 4.x, **net10.0 and net11.0**).
 
 ## Build and Test Commands
 
-The solution uses the `.slnx` (XML-based) format (VS 2022 v17.11+).
+The solution uses the `.slnx` (XML-based) format (VS 2022 v17.11+). Building requires the .NET 11 SDK.
 
 ```bash
 # Build everything
@@ -122,7 +122,8 @@ When extending parsing, add the converter under `Parsing/Converters` in **NuvToo
 ## Conventions
 
 - Nullable reference types **on**; implicit usings **on**; `EnforceCodeStyleInBuild` **on**; XML doc generation required (public APIs must be documented).
-- Library projects target `net8;net9;net10.0`. Test projects target **net10.0 only** — do not multi-target test code.
+- Library projects target `net8.0;net9.0;net10.0;net11.0`. Test projects target **net10.0 and net11.0** (not net8.0/net9.0).
+- .NET platform packages (`Microsoft.Extensions.*`, `System.Security.Cryptography.Pkcs`) are referenced per target framework from that framework's own .NET line (net8.0 → 8.0.x, net9.0 → 9.0.x, net10.0 → 10.0.x, net11.0 → 11.0.x).
 - Public types belong in `NuvTools.Report` (the abstraction package) unless they are inherently tied to QuestPDF/PDFsharp/ClosedXML.
 - New DI-registrable services should be added to the matching `ServiceCollectionExtensions` and registered as singletons (state-free).
 

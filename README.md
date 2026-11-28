@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/NuvTools.Report.svg)](https://www.nuget.org/packages/NuvTools.Report/)
 [![License](https://img.shields.io/github/license/nuvtools/nuvtools-report.svg)](LICENSE)
 
-A .NET library suite for generating reports in PDF, Excel, and CSV formats, plus reading/importing CSV and fixed-length (positional) files. Build structured table-based reports with styling, company branding, and reflection-based data binding. Targets .NET 8, .NET 9, and .NET 10.
+A .NET library suite for generating reports in PDF, Excel, and CSV formats, plus reading/importing CSV and fixed-length (positional) files. Build structured table-based reports with styling, company branding, and reflection-based data binding. Targets .NET 8, .NET 9, .NET 10, and .NET 11.
 
 ## Libraries
 
@@ -448,7 +448,7 @@ The following types are supported out of the box (no custom converter needed):
 
 ## Building
 
-This solution uses the `.slnx` (XML-based solution) format.
+This solution uses the `.slnx` (XML-based solution) format. Building requires the .NET 11 SDK (consuming the packages works on any of .NET 8–11).
 
 ```bash
 dotnet build NuvTools.Report.slnx
