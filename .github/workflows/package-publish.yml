@@ -209,6 +209,10 @@ jobs:
     steps:
       - name: Download
         uses: actions/download-artifact@v8
+        # v8 calls the deprecated Buffer() constructor and Node prints DEP0005 on every run
+        # (actions/download-artifact#484). Only deprecation notices are hidden; remove this once fixed.
+        env:
+          NODE_OPTIONS: --no-deprecation
         with:
           name: package
           path: artifacts
