@@ -164,7 +164,9 @@ public partial class SectionDocument(SectionDocumentModel model) : IDocument
                 break;
 
             case SectionDocumentImage image:
-                container.Column(column =>
+                // A picture and its caption stay on one page: a signature on one page and its evidence on
+                // the next would read as two things.
+                container.ShowEntire().Column(column =>
                 {
                     if (IsSvg(image.Content))
                         column.Item().MaxWidth(image.MaxWidth).MaxHeight(image.MaxHeight).Svg(Encoding.UTF8.GetString(image.Content)).FitArea();
