@@ -42,6 +42,7 @@ dotnet add package NuvTools.Report
 - **Output**: Base64-encoded output for API transmission
 - **Multi-table**: Documents with separate worksheets/pages
 - **PDF merging**: Combine multiple PDFs into one
+- **Documents**: billing documents (invoice, receipt, credit note) and section documents (records, dossiers) rendered to PDF
 - **DI integration**: `AddReportServices()` and `AddPdfReportServices()` extensions
 
 ## Architecture
@@ -189,6 +190,38 @@ var pdf = renderer.Render(new BillingDocumentModel(
 ```
 
 The QuestPDF license applies here too.
+
+### Section documents
+
+`ISectionDocumentRenderer` (in `NuvTools.Report.Documents`, implemented by `NuvTools.Report.Pdf` and registered by
+`AddPdfReportServices`) renders a document read top to bottom in sections — a record, a dossier, a report — from a
+`SectionDocumentModel`: the issuer (name and optional PNG/JPEG/SVG logo), the title and subtitle, and the sections,
+each made of blocks:
+
+| Block | Prints |
+|---|---|
+| `SectionDocumentHeading` | A title for a group of blocks, with an optional lighter detail |
+| `SectionDocumentField` | `Label  value` on one line (a dash when empty) |
+| `SectionDocumentParagraph` | Running text, line breaks kept; `Tone` `Muted` (small, grey) or `Warning` (shaded box) |
+| `SectionDocumentImage` | A picture at its proportions (a signature), with an optional caption |
+| `SectionDocumentDivider` | A thin rule |
+
+The footer has an optional note on every page, the generation date and author, and the page number.
+`SectionDocumentLabels` translates the fixed words. An image or logo that cannot be decoded is left out (the
+logo falls back to the issuer's name) instead of failing the document.
+
+```csharp
+var pdf = renderer.Render(new SectionDocumentModel("Prontuário", "Clínica Exemplo",
+[
+    new("Identificação", [new SectionDocumentField("Nome", "Paciente Exemplo")]),
+    new("Alertas", [new SectionDocumentParagraph("Alergia: dipirona", SectionDocumentTone.Warning)])
+], "pt-BR", Subtitle: "Paciente Exemplo", IssuedAt: DateTimeOffset.UtcNow,
+   Labels: new SectionDocumentLabels { Page = "Página", IssuedAt = "Gerado em", IssuedBy = "por", Empty = "Nada registrado." }));
+```
+
+`HtmlText.ToParagraphs(html)` turns rich text from an editor into plain paragraphs for these documents (block
+elements become paragraphs, `<br>` stays a line break, list items get a bullet, entities are decoded). The QuestPDF
+license applies here too.
 
 ### Excel Export
 

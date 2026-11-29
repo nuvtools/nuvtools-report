@@ -12,8 +12,8 @@ namespace NuvTools.Report.Pdf.Extensions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers PDF report services (<see cref="IPdfExporter"/>, <see cref="IPdfMerger"/> and
-    /// <see cref="IBillingDocumentRenderer"/>) as singleton services.
+    /// Registers PDF report services (<see cref="IPdfExporter"/>, <see cref="IPdfMerger"/>,
+    /// <see cref="IBillingDocumentRenderer"/> and <see cref="ISectionDocumentRenderer"/>) as singleton services.
     /// </summary>
     /// <param name="services">The <see cref="IServiceCollection"/> to add the services to.</param>
     /// <returns>The updated <see cref="IServiceCollection"/> instance, enabling method chaining.</returns>
@@ -22,6 +22,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPdfExporter, PdfExporter>();
         services.AddSingleton<IPdfMerger, PdfMerger>();
         services.AddSingleton<IBillingDocumentRenderer, BillingDocumentRenderer>();
+        services.AddSingleton<ISectionDocumentRenderer, SectionDocumentRenderer>();
         return services;
     }
 }
