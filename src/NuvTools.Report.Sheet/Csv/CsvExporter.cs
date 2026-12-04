@@ -55,22 +55,11 @@ public class CsvExporter : ICsvExporter
         foreach (var row in table.Content.Rows)
         {
             var cells = row.Cells.OrderBy(c => c.Column.Order).ToList();
-            var line = string.Join(delimiter, cells.Select(c => Sanitize(FormatValue(c), delimiter, sanitizeDelimiter)));
+            var line = string.Join(delimiter, cells.Select(c => Sanitize(CellValueFormatter.Format(c), delimiter, sanitizeDelimiter)));
             lines.Add(line);
         }
 
         return lines;
-    }
-
-    /// <summary>
-    /// Applies the column format to date values, leaving every other value untouched.
-    /// </summary>
-    private static string? FormatValue(Cell cell)
-    {
-        if (!string.IsNullOrEmpty(cell.Column.Format) && DateTimeOffset.TryParse(cell.Value, out var date))
-            return date.ToString(cell.Column.Format);
-
-        return cell.Value;
     }
 
     /// <summary>

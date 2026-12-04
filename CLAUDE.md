@@ -111,9 +111,19 @@ When extending parsing, add the converter under `Parsing/Converters` in **NuvToo
 
 - Default delimiter is **comma** (RFC 4180); `CsvDelimiter` enum also covers `Semicolon`, `Tab`, `Pipe`, `Custom`.
 - `ICsvExporter` defaults to including a header row and **sanitizing** delimiter occurrences from values to prevent corruption. Both are toggleable per call (`includeHeader`, `sanitizeDelimiter`).
-- `CsvExporter` writes UTF-8 **with a BOM** (Excel reads a BOM-less CSV as ANSI) and applies `Column.Format` to date values, like the Excel and PDF exporters. `CsvReader` strips a leading BOM.
+- `CsvExporter` writes UTF-8 **with a BOM** (Excel reads a BOM-less CSV as ANSI). `CsvReader` strips a leading BOM.
+- `Column.Format`, same rule in the CSV, Excel and PDF exporters (`CellValueFormatter`, one copy in Sheet and one in Pdf): no format → value as given; a composite format with braces (`"{0}"`) → `string.Format`, so `"{0}"` keeps the text; any other format → applied to values that parse as a date. Never reformat a value without a format, and never read `"{0}"` as a date format (it printed a literal "{0}" for "31/07/2026" or "07/2026").
 - `CsvReaderOptions` can override the attribute-declared delimiter at runtime, plus `SkipHeader`, `IgnoreEmptyLines`, `HandleQuotedFields`.
 - `CsvFieldExtensions` exposes `GetFieldCaptions()` and `GetCsvHeader(delimiter)` for emitting header lines from a record type.
+
+### Excel export layout
+
+`ExcelExporter` keeps fixed row positions (consumers read them): rows 1–2 title and company as a band in the
+table's `Style` header colors, **merged across the table width** (never painted over a fixed number of
+columns, and never through rich text on empty cells — both kept the title cut at column A); row 4 filter, row 5
+issue user and date (plain cells, so the text overflows to the right); row 7 column labels (bold, light gray,
+bottom border, auto-filter, frozen); data from row 8. Column widths are fitted to the labels and data only
+(`AdjustToContents(headerRow, …)`, 8–60 characters, measured over the first 2 000 rows) — never to the title rows.
 
 ### Excel reading
 
@@ -126,6 +136,15 @@ default 1). Mapping and validation stay with the caller, who knows what each col
 ### PDF specifics
 
 `PdfExporter` builds a QuestPDF `IDocument` per table (`PdfSheet`) composed of `PdfHeader` / `PdfTable` / `PdfFooter`. `PdfMerger.Merge(IEnumerable<byte[]>)` uses PDFsharp to concatenate already-rendered PDFs — use it when callers need a single file from multi-table output.
+
+`PdfTable` is a QuestPDF `Table` (header repeated on every page, 9pt) whose column widths come from
+`PdfColumnWidths.Compute`, an estimate by character class (no glyph measuring): values without spaces
+(chassis, document numbers) and short values without letters (date and time) stay on one line; free text
+wraps between words. Too wide → the one-line columns become constant and the text columns share the rest;
+still too wide → the font drops in 0.5pt steps down to 6pt; still too wide → everything shrinks, with a
+minimum column width — QuestPDF fails the **whole document** on a cell narrower than one character, so never
+let a column reach zero. `PdfHeader` grows (`MinHeight`, not `Height`) and gives the company name a relative
+share of the band so a full legal name fits on one line; the logo stays 140pt wide.
 
 ## Conventions
 
