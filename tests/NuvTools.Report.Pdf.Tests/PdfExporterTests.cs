@@ -77,6 +77,29 @@ public class PdfExporterTests
         }
     }
 
+    [Test]
+    public void ExportFirstSheetToPdf_TableWiderThanThePage_RendersWithoutLayoutError()
+    {
+        // 23 columns with long values cannot fit an A4 page: the columns shrink (and the font, down to
+        // the minimum) instead of a column narrower than one character failing the whole document.
+        var row = Enumerable.Range(1, 23)
+            .Select(i => i % 3 == 0 ? $"contrato_{i}35100000014{i}.pdf" : i % 3 == 1 ? "9BWBH6BF5T4112382" : "JOSE RENATO MONTEIRO MARTINS")
+            .ToArray();
+
+        var document = CreateDocument([CreateTable("Wide", [row, row, row])]);
+
+        Assert.That(() => _exporter.ExportFirstSheetToPdf(document), Throws.Nothing);
+    }
+
+    [Test]
+    public void ExportFirstSheetToPdf_RowWithFewerCellsThanColumns_Renders()
+    {
+        var table = CreateTable("Sheet1", [["A1", "B1", "C1"]]);
+        table.Content.Rows[0].Cells.RemoveAt(2);
+
+        Assert.That(() => _exporter.ExportFirstSheetToPdf(CreateDocument([table])), Throws.Nothing);
+    }
+
     private static Document CreateDocument(List<Report.Table.Models.Table> tables)
     {
         return new Document { Tables = tables };

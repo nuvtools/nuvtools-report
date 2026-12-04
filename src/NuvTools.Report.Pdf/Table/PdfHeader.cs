@@ -26,53 +26,70 @@ internal class PdfHeader(NuvTools.Report.Table.Models.Table model) : IComponent
             ? Colors.Grey.Darken3
             : model.Style.BackgroundHeaderColor;
 
+        // MinHeight, not Height: a long title or company name wraps and grows the band
+        // instead of overflowing a fixed height.
+        // Vertical spacing is always positive: the former negative paddings pulled the second line
+        // (filters / URL) up into the title, so the two lines overlapped.
         container
-            .Height(60)
+            .MinHeight(60)
             .Background(background)
             .PaddingHorizontal(16)
+            .PaddingVertical(10)
             .Row(row =>
             {
-                row.RelativeItem(10).Column(column =>
+                // Both sides are top-aligned: the title and the company name share the first line, whatever
+                // the number of filter lines below the title (centered, the company drifted down as filters grew).
+                row.RelativeItem(10).AlignTop().Column(column =>
                 {
-                    column.Item().PaddingTop(9)
+                    column.Spacing(SecondLineSpacing);
+
+                    column.Item()
                         .Text(model.Info.Title?.ToUpper() ?? string.Empty)
                         .FontSize(18).Bold().FontColor(Colors.White);
 
-                    column.Item().PaddingTop(-5)
-                        .Text(model.Info.FilterDescription?.ToUpper() ?? string.Empty)
-                        .FontSize(10).Bold().FontColor(Colors.White);
+                    if (!string.IsNullOrWhiteSpace(model.Info.FilterDescription))
+                        column.Item()
+                            .Text(model.Info.FilterDescription.ToUpper())
+                            .FontSize(9).FontColor(Colors.White);
                 });
 
-                row.ConstantItem(140).AlignRight().Column(column =>
+                // Wide enough for a full legal name ("HD SOLUÇÕES E SISTEMAS LTDA") on one line.
+                row.RelativeItem(6).AlignTop().AlignRight().Column(column =>
                 {
+                    column.Spacing(SecondLineSpacing);
+
                     // QuestPDF refuses an empty hyperlink, so the URL line exists only when there is one.
                     var url = model.Info.CompanyUrl;
 
                     if (!string.IsNullOrEmpty(model.Info.LogoImage))
                     {
-                        column.Item().Image(Convert.FromBase64String(model.Info.LogoImage)).FitWidth();
+                        // The logo keeps its former size (140pt wide) now that the column is wider.
+                        column.Item().AlignRight().Width(140).Image(Convert.FromBase64String(model.Info.LogoImage)).FitWidth();
 
                         if (!string.IsNullOrWhiteSpace(url))
                             column.Item()
-                                .PaddingTop(2)
+                                .AlignRight()
                                 .Hyperlink(url)
-                                .Text(url.ToUpper())
-                                .FontSize(11).Bold().FontColor(Colors.White);
+                                .Text(url.ToLower())
+                                .FontSize(10).FontColor(Colors.White);
                     }
                     else
                     {
-                        column.Item().PaddingTop(10)
+                        column.Item().AlignRight()
                             .Text(model.Info.CompanyAbbreviation?.ToUpper() ?? string.Empty)
-                            .FontSize(17).Bold().FontColor(Colors.White);
+                            .FontSize(16).Bold().FontColor(Colors.White);
 
                         if (!string.IsNullOrWhiteSpace(url))
-                            column.Item().PaddingTop(-4)
+                            column.Item().AlignRight()
                                 .Hyperlink(url)
                                 .Text(url.ToLower())
-                                .FontSize(11).Bold().FontColor(Colors.White);
+                                .FontSize(10).FontColor(Colors.White);
                     }
                 });
             });
     }
+
+    /// <summary>Gap between a heading and the line below it (filters under the title, URL under the company).</summary>
+    private const float SecondLineSpacing = 4;
 
 }
