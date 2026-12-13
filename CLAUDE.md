@@ -114,6 +114,7 @@ When extending parsing, add the converter under `Parsing/Converters` in **NuvToo
 - `CsvExporter` writes UTF-8 **with a BOM** (Excel reads a BOM-less CSV as ANSI). `CsvReader` strips a leading BOM.
 - `Column.Format`, same rule in the CSV, Excel and PDF exporters (`CellValueFormatter`, one copy in Sheet and one in Pdf): no format → value as given; a composite format with braces (`"{0}"`) → `string.Format`, so `"{0}"` keeps the text; any other format → applied to values that parse as a date. Never reformat a value without a format, and never read `"{0}"` as a date format (it printed a literal "{0}" for "31/07/2026" or "07/2026").
 - `CsvReaderOptions` can override the attribute-declared delimiter at runtime, plus `SkipHeader`, `IgnoreEmptyLines`, `HandleQuotedFields`.
+- **Two reading paths.** The `Read*` methods load everything and split on line breaks, so a quoted field cannot span lines there. `EnumerateStream<T>` and `EnumerateRecords` (11.0.3) stream through `CsvTokenizer`, one record in memory, full RFC 4180 including line breaks inside quotes — written for the 7 GB Receita Federal CNPJ files, where a handful of records do that. `EnumerateRecords` is untyped (raw fields, comma unless `Delimiter` is set) so a caller can skip a bad record instead of stopping. The `Read*` methods were left on their old splitter rather than moved onto the tokenizer, to keep their behaviour unchanged.
 - `CsvFieldExtensions` exposes `GetFieldCaptions()` and `GetCsvHeader(delimiter)` for emitting header lines from a record type.
 
 ### Excel export layout

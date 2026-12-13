@@ -57,6 +57,76 @@ public class CsvReader : ICsvReader
         return ParseLines<T>(content, opts);
     }
 
+    /// <summary>
+    /// Reads CSV from a stream one record at a time and maps each to <typeparamref name="T"/>.
+    /// </summary>
+    public IEnumerable<T> EnumerateStream<T>(Stream stream, CsvReaderOptions? options = null) where T : new()
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        var opts = options ?? new CsvReaderOptions();
+        var mappings = MetadataCache.GetOrAdd(typeof(T), BuildMappings);
+        return EnumerateMapped<T>(stream, opts, ResolveDelimiter<T>(opts), mappings);
+    }
+
+    /// <summary>
+    /// Reads CSV from a stream one record at a time and returns each record's raw field values.
+    /// </summary>
+    public IEnumerable<string[]> EnumerateRecords(Stream stream, CsvReaderOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        var opts = options ?? new CsvReaderOptions();
+        var delimiter = opts.Delimiter.HasValue
+            ? opts.Delimiter.Value.ToDelimiterString(opts.CustomDelimiter)
+            : CsvDelimiter.Comma.ToDelimiterString();
+        return EnumerateFields(stream, opts, delimiter).Select(record => record.Fields);
+    }
+
+    private static IEnumerable<T> EnumerateMapped<T>(Stream stream, CsvReaderOptions options, string delimiter, FieldMapping[] mappings) where T : new()
+    {
+        foreach (var (fields, line) in EnumerateFields(stream, options, delimiter))
+        {
+            var record = new T();
+            try
+            {
+                PopulateRecord(record, fields, mappings, line, string.Join(delimiter, fields));
+            }
+            catch (ParseException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new ParseException(
+                    $"Error parsing CSV line {line}: {ex.Message}",
+                    line, rawLine: string.Join(delimiter, fields), innerException: ex);
+            }
+
+            yield return record;
+        }
+    }
+
+    private static IEnumerable<(string[] Fields, int Line)> EnumerateFields(Stream stream, CsvReaderOptions options, string delimiter)
+    {
+        using var reader = new StreamReader(stream, options.Encoding, detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+        var tokenizer = new CsvTokenizer(reader, delimiter, options.HandleQuotedFields);
+        var first = true;
+
+        while (tokenizer.TryRead(out var fields))
+        {
+            if (first)
+            {
+                first = false;
+                if (options.SkipHeader)
+                    continue;
+            }
+
+            if (options.IgnoreEmptyLines && tokenizer.RecordWasBlankLine)
+                continue;
+
+            yield return (fields, tokenizer.RecordLine);
+        }
+    }
+
     private static List<T> ParseLines<T>(string content, CsvReaderOptions options) where T : new()
     {
         var mappings = MetadataCache.GetOrAdd(typeof(T), BuildMappings);
