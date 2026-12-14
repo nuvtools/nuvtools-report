@@ -366,6 +366,29 @@ public class ImportService(ICsvReader csvReader)
 }
 ```
 
+#### Reading Large Files
+
+`ReadString`, `ReadBytes`, `ReadBase64` and `ReadStream` load the whole content and return a list.
+For a file that does not fit in memory, `EnumerateStream<T>` and `EnumerateRecords` read one record at
+a time and hold nothing else. Both follow RFC 4180 fully — a quoted field may contain the delimiter
+and line breaks — and both leave the stream open.
+
+```csharp
+using var file = File.OpenRead("companies.csv");
+
+// Typed, through the [CsvField] attributes.
+foreach (var product in csvReader.EnumerateStream<ProductRecord>(file))
+    Save(product);
+
+// Raw fields, when the caller maps them itself (e.g. to count and skip bad records).
+var options = new CsvReaderOptions { Delimiter = CsvDelimiter.Semicolon, Encoding = Encoding.Latin1 };
+foreach (var fields in csvReader.EnumerateRecords(file, options))
+    if (fields.Length == 7) Save(fields);
+```
+
+A `ParseException` from `EnumerateStream<T>` names the physical line the failing record starts on,
+which differs from the record number once a field has spanned lines.
+
 #### Generating CSV Headers
 
 ```csharp
